@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s http://localhost:8088/customers)",
+      "Bash(curl -s http://localhost:8088/customers/new)",
+      "Bash(curl *)",
+      "Bash(taskkill //F //IM crm.exe)",
+      "Bash(taskkill //F //IM go.exe)",
+      "Bash(rm -f /c/Users/xinji/.crm-go/crm.db)",
+      "Bash(go run *)",
+      "Bash(go build *)",
+      "Bash(./crm.exe)",
+      "Bash(chmod +x /d/crm-go/.claude/skills/run-crm-go/smoke.sh)",
+      "Bash(bash /d/crm-go/.claude/skills/run-crm-go/smoke.sh)"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{{define "contacts/detail"}}{{template "layout_start" .}}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div><h2 class="text-xl font-bold text-gray-900">{{.Contact.Name}}</h2><p class="text-sm text-gray-500 mt-0.5">联系人详情</p></div>
+        <div class="flex items-center gap-2">
+            <a href="/contacts/{{.Contact.ID}}/edit" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">编辑</a>
+            {{template "modal" dict "BtnClass" "px-4 py-2 text-sm font-medium text-white bg-red-500 rounded-lg hover:bg-red-600 transition-colors" "BtnText" "删除" "Title" "确认删除" "Body" (printf "确定要删除联系人「%s」吗？" .Contact.Name) "DeleteURL" (printf "/contacts/%d" .Contact.ID) "Target" "body" "Swap" "none"}}
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 max-w-lg">
+        <h3 class="text-sm font-semibold text-gray-700 mb-4 pb-3 border-b border-gray-100">基本信息</h3>
+        <dl class="space-y-3 text-sm">
+            <div class="flex justify-between"><dt class="text-gray-400">所属客户</dt><dd><a href="/customers/{{.Contact.CustomerID}}" class="text-brand-600 font-medium">{{.Contact.CustomerName}}</a></dd></div>
+            <div class="flex justify-between"><dt class="text-gray-400">职位</dt><dd class="text-gray-700">{{or .Contact.Title "-"}}</dd></div>
+            <div class="flex justify-between"><dt class="text-gray-400">电话</dt><dd class="text-gray-700">{{or .Contact.Phone "-"}}</dd></div>
+            <div class="flex justify-between"><dt class="text-gray-400">邮箱</dt><dd class="text-gray-700">{{or .Contact.Email "-"}}</dd></div>
+            <div class="flex justify-between"><dt class="text-gray-400">部门</dt><dd class="text-gray-700">{{or .Contact.Department "-"}}</dd></div>
+            <div class="flex justify-between"><dt class="text-gray-400">首要联系人</dt><dd class="text-gray-700">{{if .Contact.IsPrimary}}<span class="text-brand-600 font-medium">★ 是</span>{{else}}否{{end}}</dd></div>
+            {{if .Contact.Notes}}<div class="pt-2 border-t border-gray-100"><dt class="text-gray-400 text-xs mb-1">备注</dt><dd class="text-gray-600">{{.Contact.Notes}}</dd></div>{{end}}
+        </dl>
+    </div>
+</div>
+{{template "layout_end" .}}{{end}}

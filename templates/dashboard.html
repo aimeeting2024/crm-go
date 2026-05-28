@@ -1,0 +1,76 @@
+{{define "dashboard"}}{{template "layout_start" .}}
+<div class="space-y-6">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <a href="/customers" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition-shadow">
+            <div class="text-2xl font-bold text-brand-600">{{.Stats.Customers}}</div>
+            <div class="text-sm text-gray-500 mt-1">客户</div>
+        </a>
+        <a href="/contacts" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition-shadow">
+            <div class="text-2xl font-bold text-brand-600">{{.Stats.Contacts}}</div>
+            <div class="text-sm text-gray-500 mt-1">联系人</div>
+        </a>
+        <a href="/projects" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition-shadow">
+            <div class="text-2xl font-bold text-brand-600">{{.Stats.Projects}}</div>
+            <div class="text-sm text-gray-500 mt-1">项目</div>
+        </a>
+        <a href="/products" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition-shadow">
+            <div class="text-2xl font-bold text-brand-600">{{.Stats.Products}}</div>
+            <div class="text-sm text-gray-500 mt-1">产品</div>
+        </a>
+        <a href="/contracts" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition-shadow">
+            <div class="text-2xl font-bold text-brand-600">{{.Stats.Contracts}}</div>
+            <div class="text-sm text-gray-500 mt-1">合同</div>
+        </a>
+        <a href="/invoices" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition-shadow">
+            <div class="text-2xl font-bold text-brand-600">{{.Stats.Invoices}}</div>
+            <div class="text-sm text-gray-500 mt-1">发票</div>
+        </a>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+            <div class="text-2xl font-bold text-emerald-600">{{printf "%.0f" .Stats.TotalReceived}}</div>
+            <div class="text-sm text-gray-500 mt-1">已收款</div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+            <div class="text-2xl font-bold text-brand-600">{{printf "%.0f" .Stats.TotalInvoiced}}</div>
+            <div class="text-sm text-gray-500 mt-1">已开票</div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+            <div class="text-2xl font-bold {{if gt .Stats.TotalReceivable 0.0}}text-red-500{{else}}text-gray-400{{end}}">{{printf "%.0f" .Stats.TotalReceivable}}</div>
+            <div class="text-sm text-gray-500 mt-1">应收余额</div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+            <div class="text-2xl font-bold text-red-500">{{printf "%.0f" .Stats.OverdueAmount}}</div>
+            <div class="text-sm text-gray-500 mt-1">逾期应收</div>
+        </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+            <div class="px-5 py-4 border-b border-gray-100"><h3 class="text-sm font-semibold text-gray-700">近期客户</h3></div>
+            <table class="w-full text-sm"><thead><tr class="border-b border-gray-50"><th class="text-left px-5 py-2.5 text-xs font-medium text-gray-400 uppercase">名称</th><th class="text-left px-5 py-2.5 text-xs font-medium text-gray-400 uppercase">行业</th><th class="text-left px-5 py-2.5 text-xs font-medium text-gray-400 uppercase">电话</th></tr></thead>
+            <tbody>{{range .RecentCustomers}}<tr class="border-b border-gray-50 hover:bg-gray-50/50"><td class="px-5 py-2.5"><a href="/customers/{{.ID}}" class="text-brand-600 hover:text-brand-700 font-medium">{{.Name}}</a></td><td class="px-5 py-2.5 text-gray-600">{{.Industry}}</td><td class="px-5 py-2.5 text-gray-500">{{.Phone}}</td></tr>{{else}}<tr><td colspan="3" class="px-5 py-8 text-center text-gray-400 text-sm">暂无数据</td></tr>{{end}}</tbody></table>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+            <div class="px-5 py-4 border-b border-gray-100"><h3 class="text-sm font-semibold text-gray-700">近期收款</h3></div>
+            <table class="w-full text-sm"><thead><tr class="border-b border-gray-50"><th class="text-left px-5 py-2.5 text-xs font-medium text-gray-400 uppercase">客户</th><th class="text-left px-5 py-2.5 text-xs font-medium text-gray-400 uppercase">余额</th><th class="text-left px-5 py-2.5 text-xs font-medium text-gray-400 uppercase">到期日</th><th class="text-left px-5 py-2.5 text-xs font-medium text-gray-400 uppercase">状态</th></tr></thead>
+            <tbody>{{range .UpcomingReceivables}}<tr class="border-b border-gray-50 hover:bg-gray-50/50"><td class="px-5 py-2.5"><a href="/receivables/{{.ID}}" class="text-brand-600 hover:text-brand-700 font-medium">{{.CustomerName}}</a></td><td class="px-5 py-2.5 text-gray-600">{{printf "%.2f" .Remaining}}</td><td class="px-5 py-2.5 text-gray-500">{{.DueDate}}</td><td class="px-5 py-2.5">{{template "badge" .Status}}</td></tr>{{else}}<tr><td colspan="4" class="px-5 py-8 text-center text-gray-400 text-sm">暂无数据</td></tr>{{end}}</tbody></table>
+        </div>
+    </div>
+</div>
+{{template "layout_end" .}}{{end}}
+
+{{define "badge"}}
+{{$s := .}}{{$cls := "bg-gray-50 text-gray-600"}}
+{{if eq $s "active"}}{{$cls = "bg-blue-50 text-blue-700"}}
+{{else if eq $s "issued"}}{{$cls = "bg-blue-50 text-blue-700"}}
+{{else if eq $s "completed"}}{{$cls = "bg-emerald-50 text-emerald-700"}}
+{{else if eq $s "received"}}{{$cls = "bg-emerald-50 text-emerald-700"}}
+{{else if eq $s "paid"}}{{$cls = "bg-emerald-50 text-emerald-700"}}
+{{else if eq $s "draft"}}{{$cls = "bg-amber-50 text-amber-700"}}
+{{else if eq $s "on_hold"}}{{$cls = "bg-orange-50 text-orange-700"}}
+{{else if eq $s "partial"}}{{$cls = "bg-orange-50 text-orange-700"}}
+{{else if eq $s "cancelled"}}{{$cls = "bg-gray-100 text-gray-500"}}
+{{else if eq $s "terminated"}}{{$cls = "bg-gray-100 text-gray-500"}}
+{{else if eq $s "overdue"}}{{$cls = "bg-red-50 text-red-700"}}
+{{else if eq $s "pending"}}{{$cls = "bg-yellow-50 text-yellow-700"}}
+{{end}}
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {{$cls}}">{{$s}}</span>
+{{end}}

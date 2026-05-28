@@ -1,0 +1,32 @@
+{{define "customers/list"}}{{if not .Htmx}}{{template "layout_start" .}}{{end}}
+<div id="table-container">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+    <h2 class="text-lg font-semibold text-gray-800">客户管理</h2>
+    <div class="flex items-center gap-3">
+        <form hx-get="/customers" hx-target="#table-container" hx-trigger="submit" hx-push-url="true" class="flex items-center gap-2">
+            <input type="text" name="q" value="{{.Search}}" placeholder="搜索客户..." class="w-48 px-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+            <button type="submit" class="px-3 py-1.5 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">搜索</button>
+        </form>
+        <a href="/customers/new" class="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>新建
+        </a>
+    </div>
+</div>
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+<table class="w-full text-sm"><thead><tr class="bg-gray-50/50"><th class="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">ID</th><th class="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">名称</th><th class="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">行业</th><th class="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">电话</th><th class="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">邮箱</th><th class="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">时间</th><th class="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">操作</th></tr></thead>
+<tbody id="table-body">{{range .List}}<tr class="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
+<td class="px-4 py-3 text-gray-400">{{.ID}}</td>
+<td><a href="/customers/{{.ID}}" class="text-brand-600 hover:text-brand-700 font-medium">{{.Name}}</a></td>
+<td class="px-4 py-3 text-gray-600">{{.Industry}}</td>
+<td class="px-4 py-3 text-gray-600">{{.Phone}}</td>
+<td class="px-4 py-3 text-gray-500">{{.Email}}</td>
+<td class="px-4 py-3 text-gray-400 text-xs">{{.UpdatedAt.Format "2006-01-02"}}</td>
+<td class="px-4 py-3"><div class="flex items-center gap-1.5">
+    <a href="/customers/{{.ID}}/edit" class="px-2.5 py-1 text-xs font-medium text-gray-600 bg-gray-100 rounded hover:bg-gray-200 transition-colors">编辑</a>
+    {{template "modal" dict "BtnClass" "px-2.5 py-1 text-xs font-medium text-red-600 bg-red-50 rounded hover:bg-red-100 transition-colors" "BtnText" "删除" "Title" "确认删除" "Body" (printf "确定要删除客户「%s」吗？此操作不可撤销。" .Name) "DeleteURL" (printf "/customers/%d" .ID) "Target" "closest tr" "Swap" "delete"}}
+</div></td>
+</tr>{{else}}<tr><td colspan="7" class="px-4 py-12 text-center text-gray-400">暂无客户数据</td></tr>{{end}}</tbody></table>
+</div>
+{{if gt .TotalPages 1}}{{template "pagination" .}}{{end}}
+</div>
+{{if not .Htmx}}{{template "layout_end" .}}{{end}}{{end}}

@@ -1,0 +1,103 @@
+{{define "customers/detail"}}{{template "layout_start" .}}
+<div class="space-y-6" x-data="{open: null}">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+            <h2 class="text-xl font-bold text-gray-900">{{.Customer.Name}}</h2>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-sm text-gray-500">
+                {{if .Customer.Industry}}<span>{{.Customer.Industry}}</span>{{end}}
+                {{if .Customer.Phone}}<span>{{.Customer.Phone}}</span>{{end}}
+                {{if .Customer.Email}}<span>{{.Customer.Email}}</span>{{end}}
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="/customers/{{.Customer.ID}}/edit" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">编辑</a>
+            {{template "modal" dict "BtnClass" "px-4 py-2 text-sm font-medium text-white bg-red-500 rounded-lg hover:bg-red-600 transition-colors" "BtnText" "删除客户" "Title" "确认删除" "Body" (printf "确定要删除客户「%s」吗？此操作将同时删除所有关联数据。" .Customer.Name) "DeleteURL" (printf "/customers/%d" .Customer.ID) "Target" "body" "Swap" "none"}}
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center"><div class="text-xl font-bold text-gray-800">{{printf "%.0f" .Stats.TotalContract}}</div><div class="text-xs text-gray-500 mt-1">合同总额</div></div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center"><div class="text-xl font-bold text-blue-600">{{printf "%.0f" .Stats.TotalInvoiced}}</div><div class="text-xs text-gray-500 mt-1">已开票</div></div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center"><div class="text-xl font-bold text-amber-600">{{printf "%.0f" .Stats.RemainingToInvoice}}</div><div class="text-xs text-gray-500 mt-1">应开票</div></div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center"><div class="text-xl font-bold text-emerald-600">{{printf "%.0f" .Stats.TotalReceived}}</div><div class="text-xs text-gray-500 mt-1">已收款</div></div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center"><div class="text-xl font-bold {{if gt .Stats.Receivable 0.0}}text-red-500{{else}}text-gray-400{{end}}">{{printf "%.0f" .Stats.Receivable}}</div><div class="text-xs text-gray-500 mt-1">应收款</div></div>
+    </div>
+
+    <!-- Contacts -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <button @click="open = open === 'contacts' ? null : 'contacts'" class="w-full flex items-center justify-between px-5 py-3.5 hover:bg-gray-50/50 transition-colors text-left">
+            <div class="flex items-center gap-2"><svg class="w-4 h-4 text-gray-400 transition-transform" :class="open==='contacts' ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="text-sm font-semibold text-gray-700">联系人</span><span class="text-xs text-gray-400">({{len .Contacts}})</span></div>
+            <a href="/contacts/new?customer_id={{.Customer.ID}}" class="text-xs font-medium text-brand-600 hover:text-brand-700 px-2">+ 新增</a>
+        </button>
+        <div x-show="open === 'contacts'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div class="px-5 pb-4 border-t border-gray-50">
+                {{if .Contacts}}<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3">
+                {{range .Contacts}}<a href="/contacts/{{.ID}}" class="flex items-center gap-3 p-2.5 rounded-lg border border-gray-100 hover:border-gray-200 hover:shadow-sm transition-all"><div class="flex-1 min-w-0"><div class="font-medium text-sm text-gray-800 truncate">{{.Name}}{{if .IsPrimary}}<span class="ml-1 text-brand-500 text-xs">★</span>{{end}}</div><div class="text-xs text-gray-500">{{or .Title "-"}} · {{or .Phone "-"}}</div></div></a>{{end}}</div>
+                {{else}}<p class="text-sm text-gray-400 py-4 text-center">暂无联系人</p>{{end}}
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <button @click="open = open === 'projects' ? null : 'projects'" class="w-full flex items-center justify-between px-5 py-3.5 hover:bg-gray-50/50 transition-colors text-left">
+            <div class="flex items-center gap-2"><svg class="w-4 h-4 text-gray-400 transition-transform" :class="open==='projects' ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="text-sm font-semibold text-gray-700">项目</span><span class="text-xs text-gray-400">({{len .Projects}})</span></div>
+            <a href="/projects/new?customer_id={{.Customer.ID}}" class="text-xs font-medium text-brand-600 hover:text-brand-700 px-2">+ 新增</a>
+        </button>
+        <div x-show="open === 'projects'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div class="px-5 pb-4 border-t border-gray-50">
+                {{if .Projects}}<div class="pt-3"><table class="w-full text-sm"><thead><tr class="border-b border-gray-50"><th class="text-left py-2 text-xs font-medium text-gray-400">名称</th><th class="text-left py-2 text-xs font-medium text-gray-400">状态</th><th class="text-right py-2 text-xs font-medium text-gray-400">预算</th></tr></thead>
+                <tbody>{{range .Projects}}<tr class="border-b border-gray-50 hover:bg-gray-50/50"><td class="py-2"><a href="/projects/{{.ID}}" class="text-brand-600 font-medium">{{.Name}}</a></td><td class="py-2">{{template "badge" .Status}}</td><td class="py-2 text-right text-gray-600">{{printf "%.2f" .Budget}}</td></tr>{{end}}</tbody></table></div>
+                {{else}}<p class="text-sm text-gray-400 py-4 text-center">暂无项目</p>{{end}}
+            </div>
+        </div>
+    </div>
+
+    <!-- Contracts -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <button @click="open = open === 'contracts' ? null : 'contracts'" class="w-full flex items-center justify-between px-5 py-3.5 hover:bg-gray-50/50 transition-colors text-left">
+            <div class="flex items-center gap-2"><svg class="w-4 h-4 text-gray-400 transition-transform" :class="open==='contracts' ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="text-sm font-semibold text-gray-700">合同</span><span class="text-xs text-gray-400">({{len .Contracts}})</span></div>
+            <a href="/contracts/new?customer_id={{.Customer.ID}}" class="text-xs font-medium text-brand-600 hover:text-brand-700 px-2">+ 新增</a>
+        </button>
+        <div x-show="open === 'contracts'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div class="px-5 pb-4 border-t border-gray-50">
+                {{if .Contracts}}<div class="pt-3"><table class="w-full text-sm"><thead><tr class="border-b border-gray-50"><th class="text-left py-2 text-xs font-medium text-gray-400">编号</th><th class="text-left py-2 text-xs font-medium text-gray-400">名称</th><th class="text-right py-2 text-xs font-medium text-gray-400">金额</th><th class="text-left py-2 text-xs font-medium text-gray-400">状态</th></tr></thead>
+                <tbody>{{range .Contracts}}<tr class="border-b border-gray-50 hover:bg-gray-50/50"><td class="py-2"><a href="/contracts/{{.ID}}" class="text-brand-600 font-medium">{{or .ContractNo "-"}}</a></td><td class="py-2 text-gray-700">{{.Name}}</td><td class="py-2 text-right text-gray-600">{{printf "%.2f" .Amount}}</td><td class="py-2">{{template "badge" .Status}}</td></tr>{{end}}</tbody></table></div>
+                {{else}}<p class="text-sm text-gray-400 py-4 text-center">暂无合同</p>{{end}}
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoices -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <button @click="open = open === 'invoices' ? null : 'invoices'" class="w-full flex items-center justify-between px-5 py-3.5 hover:bg-gray-50/50 transition-colors text-left">
+            <div class="flex items-center gap-2"><svg class="w-4 h-4 text-gray-400 transition-transform" :class="open==='invoices' ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="text-sm font-semibold text-gray-700">发票</span><span class="text-xs text-gray-400">({{len .Invoices}})</span></div>
+            <a href="/invoices/new?customer_id={{.Customer.ID}}" class="text-xs font-medium text-brand-600 hover:text-brand-700 px-2">+ 新增</a>
+        </button>
+        <div x-show="open === 'invoices'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div class="px-5 pb-4 border-t border-gray-50">
+                {{if .Invoices}}<div class="pt-3"><table class="w-full text-sm"><thead><tr class="border-b border-gray-50"><th class="text-left py-2 text-xs font-medium text-gray-400">发票号</th><th class="text-right py-2 text-xs font-medium text-gray-400">金额</th><th class="text-right py-2 text-xs font-medium text-gray-400">税额</th><th class="text-left py-2 text-xs font-medium text-gray-400">状态</th></tr></thead>
+                <tbody>{{range .Invoices}}<tr class="border-b border-gray-50 hover:bg-gray-50/50"><td class="py-2"><a href="/invoices/{{.ID}}" class="text-brand-600 font-medium">{{or .InvoiceNo "-"}}</a></td><td class="py-2 text-right text-gray-600">{{printf "%.2f" .Amount}}</td><td class="py-2 text-right text-gray-600">{{printf "%.2f" .TaxAmount}}</td><td class="py-2">{{template "badge" .Status}}</td></tr>{{end}}</tbody></table></div>
+                {{else}}<p class="text-sm text-gray-400 py-4 text-center">暂无发票</p>{{end}}
+            </div>
+        </div>
+    </div>
+
+    <!-- Payments -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <button @click="open = open === 'payments' ? null : 'payments'" class="w-full flex items-center justify-between px-5 py-3.5 hover:bg-gray-50/50 transition-colors text-left">
+            <div class="flex items-center gap-2"><svg class="w-4 h-4 text-gray-400 transition-transform" :class="open==='payments' ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="text-sm font-semibold text-gray-700">收款记录</span><span class="text-xs text-gray-400">({{len .Payments}})</span></div>
+            <a href="/payments/new?customer_id={{.Customer.ID}}" class="text-xs font-medium text-brand-600 hover:text-brand-700 px-2">+ 新增</a>
+        </button>
+        <div x-show="open === 'payments'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div class="px-5 pb-4 border-t border-gray-50">
+                {{if .Payments}}<div class="pt-3"><table class="w-full text-sm"><thead><tr class="border-b border-gray-50"><th class="text-left py-2 text-xs font-medium text-gray-400">日期</th><th class="text-right py-2 text-xs font-medium text-gray-400">金额</th><th class="text-left py-2 text-xs font-medium text-gray-400">方式</th><th class="text-left py-2 text-xs font-medium text-gray-400">关联</th></tr></thead>
+                <tbody>{{range .Payments}}<tr class="border-b border-gray-50 hover:bg-gray-50/50"><td class="py-2 text-gray-500">{{.PaymentDate}}</td><td class="py-2 text-right text-gray-700 font-medium">{{printf "%.2f" .Amount}}</td><td class="py-2 text-gray-600">{{.PaymentMethod}}</td><td class="py-2 text-gray-500 text-xs">{{if .ContractName}}<a href="/contracts/{{derefInt64 .ContractID}}" class="text-brand-600">{{.ContractName}}</a>{{end}}{{if .InvoiceNo}} <a href="/invoices/{{derefInt64 .InvoiceID}}" class="text-brand-600">{{.InvoiceNo}}</a>{{end}}</td></tr>{{end}}</tbody></table></div>
+                {{else}}<p class="text-sm text-gray-400 py-4 text-center">暂无收款记录</p>{{end}}
+            </div>
+        </div>
+    </div>
+</div>
+{{template "layout_end" .}}{{end}}

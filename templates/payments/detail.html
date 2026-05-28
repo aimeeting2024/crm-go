@@ -1,0 +1,19 @@
+{{define "payments/detail"}}{{template "layout_start" .}}
+<div class="space-y-6">
+    <div class="flex items-center justify-between"><h2 class="text-xl font-bold text-gray-900">收款详情 #{{.Payment.ID}}</h2>
+        <div class="flex gap-2"><a href="/payments/{{.Payment.ID}}/edit" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">编辑</a>
+        {{template "modal" dict "BtnClass" "px-4 py-2 text-sm font-medium text-white bg-red-500 rounded-lg hover:bg-red-600 transition-colors" "BtnText" "删除" "Title" "确认删除" "Body" "确定要删除此收款记录吗？" "DeleteURL" (printf "/payments/%d" .Payment.ID) "Target" "body" "Swap" "none"}}</div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 max-w-lg">
+        <dl class="space-y-3 text-sm">
+            <div class="flex justify-between"><dt class="text-gray-400">客户</dt><dd><a href="/customers/{{.Payment.CustomerID}}" class="text-brand-600 font-medium">{{.Payment.CustomerName}}</a></dd></div>
+            <div class="flex justify-between"><dt class="text-gray-400">金额</dt><dd class="text-gray-900 font-bold text-lg">{{printf "%.2f" .Payment.Amount}}</dd></div>
+            <div class="flex justify-between"><dt class="text-gray-400">收款方式</dt><dd class="text-gray-700">{{.Payment.PaymentMethod}}</dd></div>
+            <div class="flex justify-between"><dt class="text-gray-400">日期</dt><dd class="text-gray-700">{{or .Payment.PaymentDate "-"}}</dd></div>
+            <div class="flex justify-between"><dt class="text-gray-400">关联合同</dt><dd>{{if .Payment.ContractName}}<a href="/contracts/{{derefInt64 .Payment.ContractID}}" class="text-brand-600">{{.Payment.ContractName}}</a>{{else}}-{{end}}</dd></div>
+            <div class="flex justify-between"><dt class="text-gray-400">关联发票</dt><dd>{{if .Payment.InvoiceNo}}<a href="/invoices/{{derefInt64 .Payment.InvoiceID}}" class="text-brand-600">{{.Payment.InvoiceNo}}</a>{{else}}-{{end}}</dd></div>
+            {{if .Payment.Notes}}<div class="pt-2 border-t border-gray-100"><dt class="text-gray-400 text-xs mb-1">备注</dt><dd class="text-gray-600">{{.Payment.Notes}}</dd></div>{{end}}
+        </dl>
+    </div>
+</div>
+{{template "layout_end" .}}{{end}}
